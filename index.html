@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>บันทึกเดินสำรวจ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal government working tool, calm and exact
+   IDEA: the official paper form (บันทึกถ้อยคำ) on a field clipboard
+   PICTURE: the live A4 sheet with the Garuda emblem, filling as you type
+   COLOUR and TYPE: deep teal app bar, white paper, stamp-red accent; Sarabun throughout
+   LAYOUT: menu bar on top, form column left, paper right; stacked on narrow screens */
+:root{color-scheme:light dark;--bg:light-dark(#e8e6e1,#121718);--panel:light-dark(#fff,#1b2223);--ink:light-dark(#1a1d1e,#e7ebeb);--mute:light-dark(#5d6567,#9aa6a8);--line:light-dark(#d6d3cc,#2c3638);--bar:#0e4a55;--bar2:#0a3941;--red:#c8102e;--field:light-dark(#fbfaf8,#141a1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,"TH Sarabun New",Tahoma,sans-serif;overflow-x:clip}
+header{background:var(--bar);color:#fff}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px) 6px}
+.top h1{font-size:22px;line-height:1.1;margin:0;font-weight:700}
+.top span{color:#b9d3d7;font-size:14px}
+nav{display:flex;gap:2px;overflow-x:auto;padding:0 max(3vw,16px)}
+nav button,.sub button{flex:none;background:none;border:0;color:#cfe2e5;font:inherit;font-size:15px;padding:10px 14px;min-height:44px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:#fff;border-bottom-color:var(--red);font-weight:600}
+nav button:hover,.sub button:hover{color:#fff}
+.soon{font-size:11px;background:rgba(255,255,255,.14);border-radius:9px;padding:1px 7px;margin-left:6px}
+.sub{display:flex;gap:4px;overflow-x:auto;background:var(--bar2);padding:4px max(3vw,16px)}
+.sub button{font-size:14px;min-height:38px;border-radius:6px;border:0}
+.sub button.on{background:#fff;color:var(--bar);font-weight:600}
+.work{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:20px;padding:20px max(3vw,16px) 40px;max-width:1500px;margin:auto}
+.form{display:grid;gap:14px;align-content:start}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px 14px 14px;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+legend{font-weight:700;padding:0 6px;font-size:15px}
+label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+label.w{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:7px;padding:8px 10px;min-height:42px;width:100%}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;grid-column:1/-1}.chk input{width:20px;min-height:20px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.b{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.b.p{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.b.t{background:var(--bar);border-color:var(--bar);color:#fff}
+.b:disabled{opacity:.55;cursor:wait}
+.hint{grid-column:1/-1;font-size:13px;color:var(--mute);margin:0}
+.side{display:grid;gap:12px;align-content:start}
+.status{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.status b{color:var(--red)}.status .ok{color:#1d7a4a;font-weight:600}
+.pv{position:relative;overflow:hidden;border-radius:4px}
+.sheet{position:absolute;top:0;left:0;transform-origin:0 0;box-shadow:0 1px 3px rgba(0,0,0,.18),0 12px 30px rgba(0,0,0,.14)}
+.paper{width:794px;height:1123px;background:#fff;color:#000;padding:34px 60px 30px 72px;font-family:Sarabun,sans-serif;font-size:var(--fs,11.5pt);line-height:1.55;overflow:hidden;color-scheme:light}
+.paper .emb{display:block;width:96px;margin:0 auto 4px}
+.paper h2{text-align:center;font-size:1.45em;margin:0 0 2px;font-weight:700}
+.paper .land{font-weight:700;font-size:1.2em;margin:0}
+.paper .hd{display:grid;grid-template-columns:1.25fr 1fr;gap:0 24px;padding-left:76px}
+.paper .r{display:flex;gap:8px;align-items:baseline;white-space:nowrap}
+.paper .u{display:inline-block;border-bottom:1px dotted #000;text-align:center;min-width:120px;padding:0 6px;line-height:1.35}
+.paper .dt{display:flex;justify-content:flex-end;gap:8px;align-items:baseline;margin-top:6px}
+.paper p{margin:0}
+.paper .ip{text-indent:2.6em}
+.paper .gv{margin-top:10px;padding-left:2.6em;display:flex;gap:8px}.paper .gv .u{flex:1;text-align:left}
+.paper .sg{display:grid;grid-template-columns:1fr 1fr;gap:26px 30px;margin-top:22px}
+.paper .s{display:grid;justify-items:center;gap:2px}
+.paper .s .ln{display:flex;gap:6px;align-items:baseline;width:100%}.paper .s .ln i{font-style:normal;flex:1;border-bottom:1px solid #000;height:1.1em}
+.paper .s small{font-size:1em}
+.paper .warn{color:var(--red)}
+.recs{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.recs summary{cursor:pointer;font-weight:700;min-height:32px}
+.recs ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.recs li{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding-top:6px;font-size:14px}
+.recs li span{flex:1}.recs li button{min-height:36px;font-size:13px;padding:4px 10px}
+#ai{grid-column:1/-1;display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:10px 18px;border-radius:9px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+@media(max-width:600px){fieldset{grid-template-columns:minmax(0,1fr)}.top span{display:none}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>บันทึกเดินสำรวจ</h1><span>ผู้ช่วยจัดทำบันทึกงานเดินสำรวจออกโฉนดที่ดิน</span></div>
+  <nav id="menu"></nav>
+  <div class="sub" id="submenu"></div>
+</header>
+
+<main class="work">
+  <form class="form" id="f" autocomplete="off">
+    <fieldset><legend>ข้อมูลที่ดิน</legend>
+      <label>ระวาง<input id="rawang"></label>
+      <label>ประเภทระวาง<select id="rawangType"><option>ระวาง น.ส.๓</option><option>ระวาง น.ส.๓ ก</option><option>ระวางรูปถ่ายทางอากาศ</option><option>ระวางแผนที่ UTM</option></select></label>
+      <label>เลขที่ดิน<input id="landNo" inputmode="numeric"></label>
+      <label>หน้าสำรวจ<input id="surveyPage" inputmode="numeric"></label>
+      <label>เลขที่<input id="docNo"></label>
+      <label>หมู่ที่<input id="moo" inputmode="numeric"></label>
+      <label>ตำบล<input id="tambon"></label>
+      <label>อำเภอ<input id="amphoe"></label>
+      <label>จังหวัด<input id="changwat"></label>
+    </fieldset>
+    <fieldset><legend>วันที่และสถานที่</legend>
+      <label>วันที่ให้ถ้อยคำ<input id="date" type="date"></label>
+      <label>ปีงบประมาณโครงการ (พ.ศ.)<input id="fy" inputmode="numeric"></label>
+      <label class="w">เขียนที่<input id="writtenAt" placeholder="ว่างไว้ = ที่ทำการผู้ใหญ่บ้าน หมู่ที่ …"></label>
+      <label class="chk"><input type="checkbox" id="td" checked> ใช้เลขไทยในแบบฟอร์ม</label>
+    </fieldset>
+    <fieldset><legend>ผู้ครอบครองที่ดิน</legend>
+      <label>คำนำหน้า<select id="ownerPrefix"><option>นาย</option><option>นาง</option><option>นางสาว</option><option value="">อื่น ๆ (พิมพ์ในช่องชื่อ)</option></select></label>
+      <label>ชื่อ - สกุล<input id="ownerName"></label>
+      <label class="w">ทำประโยชน์ตั้งแต่ พ.ศ. (ไม่บังคับ)<input id="since" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset><legend>ผู้ให้ถ้อยคำ พยาน และเจ้าหน้าที่</legend>
+      <label>ชื่อผู้ใหญ่บ้าน<input id="headman"></label>
+      <label>องค์การบริหารส่วนตำบล<input id="abo" placeholder="ว่างไว้ = ชื่อตำบล"></label>
+      <label>ผู้แทน อบต.<input id="aboRep"></label>
+      <label>ช่างรังวัด / ผู้บันทึก<input id="surveyor"></label>
+      <label>พยานคนที่ ๑<input id="w1"></label>
+      <label>พยานคนที่ ๒<input id="w2"></label>
+      <p class="hint">ชื่อที่เว้นว่างจะพิมพ์เป็นเส้นจุดให้เขียนด้วยลายมือ</p>
+    </fieldset>
+    <fieldset><legend>ข้อเท็จจริงเพิ่มเติม (ไม่บังคับ)</legend>
+      <label class="w">ย่อหน้าเพิ่มเติม (แทรกก่อนย่อหน้ารับผิดชอบ)<textarea id="extra"></textarea></label>
+      <div id="ai" hidden>
+        <label>บันทึกย่อจากภาคสนาม ให้ AI เรียบเรียงเป็นภาษาราชการ<textarea id="notes" placeholder="เช่น ทิศใต้เดิมแจ้งจดห้วย ปัจจุบันสภาพเป็นทาง ผู้ครอบครองอุทิศที่ดินบางส่วนเป็นทางสาธารณะ"></textarea></label>
+        <div class="btns"><button type="button" class="b t" id="aiGo">AI เรียบเรียงย่อหน้า</button></div>
+      </div>
+    </fieldset>
+    <div class="btns">
+      <button type="button" class="b" id="save">บันทึกรายการนี้</button>
+      <button type="button" class="b" id="clear">ล้างข้อมูลแปลง</button>
+    </div>
+    <details class="recs" id="recs"><summary>รายการที่บันทึกไว้ (<span id="rc">0</span>)</summary><ul id="rl"></ul></details>
+  </form>
+
+  <section class="side">
+    <div class="status" id="status"></div>
+    <div class="btns">
+      <button type="button" class="b p" id="pdf">ดาวน์โหลด PDF</button>
+      <button type="button" class="b" id="docx">ดาวน์โหลด Word</button>
+      <button type="button" class="b" id="copy">คัดลอกข้อความ</button>
+    </div>
+    <div class="pv" id="pv"><div class="sheet"><div class="paper" id="paper"></div></div></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const G='data:image/png;base64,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';
+const $=s=>document.querySelector(s);
+const MENU=[
+  {id:'pub',name:'ตรวจสอบที่สาธารณะ',subs:[{id:'vacant',name:'ตรวจระวางพบที่ว่าง',ready:true},{id:'nsl',name:'ทับซ้อน น.ส.ล.'},{id:'adj',name:'ข้างเคียงเปลี่ยนแปลง'}]},
+  {id:'stmt',name:'บันทึกถ้อยคำ'},{id:'nbr',name:'บันทึกข้างเคียง'},{id:'inq',name:'สอบสวนสิทธิ'},{id:'poa',name:'มอบอำนาจ / นำทำแทน'},{id:'set',name:'ตั้งค่า'}];
+const F=['rawang','rawangType','landNo','surveyPage','docNo','moo','tambon','amphoe','changwat','date','fy','writtenAt','ownerPrefix','ownerName','since','headman','abo','aboRep','surveyor','w1','w2','extra','notes'];
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(),today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const DEF={rawang:'5644IV0874',rawangType:'ระวาง น.ส.๓',moo:'1',tambon:'ถ่อนนาลับ',amphoe:'บ้านดุง',changwat:'อุดรธานี',date:today,ownerPrefix:'นาย',surveyor:'นายภูวเนตร พลแหลม',td:true};
+const MON=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TD='๐๑๒๓๔๕๖๗๘๙';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)};
+
+/* menu */
+let cur='pub',curSub='vacant';
+const drawMenu=()=>{
+  $('#menu').innerHTML=MENU.map(m=>`<button type="button" data-m="${m.id}" class="${m.id===cur?'on':''}">${m.name}${m.subs?'':'<span class="soon">เร็ว ๆ นี้</span>'}</button>`).join('');
+  const m=MENU.find(x=>x.id===cur);
+  $('#submenu').innerHTML=(m.subs||[]).map(s=>`<button type="button" data-s="${s.id}" class="${s.id===curSub?'on':''}">${s.name}${s.ready?'':'<span class="soon">เร็ว ๆ นี้</span>'}</button>`).join('');
+};
+$('#menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=MENU.find(x=>x.id===b.dataset.m);if(!m.subs){toast(`เมนู "${m.name}" จะเพิ่มในเวอร์ชันถัดไป`);return}cur=m.id;drawMenu()});
+$('#submenu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=MENU[0].subs.find(x=>x.id===b.dataset.s);if(!s.ready){toast(`"${s.name}" จะเพิ่มในเวอร์ชันถัดไป`);return}curSub=s.id;drawMenu()});
+
+/* data */
+const read=()=>{const d={};F.forEach(k=>d[k]=$('#'+k).value.trim());d.td=$('#td').checked;return d};
+const write=d=>{F.forEach(k=>$('#'+k).value=d[k]??'');$('#td').checked=d.td!==false;render()};
+const fyOf=iso=>{if(!iso)return'';const [y,m]=iso.split('-').map(Number);return String(y+543+(m>=10?1:0))};
+
+const model=d=>{
+  const n=v=>d.td?String(v).replace(/[0-9]/g,c=>TD[c]):String(v);
+  const f=(v,len=14)=>v?n(v):'.'.repeat(len);
+  const owner=d.ownerName?d.ownerPrefix+d.ownerName:'';
+  const abo=d.abo||d.tambon;
+  const fy=d.fy||fyOf(d.date);
+  let dd='',mm='',yy='';
+  if(d.date){const [y,m,day]=d.date.split('-').map(Number);dd=n(day);mm=MON[m-1];yy=n(y+543)}
+  return {
+    left:[[['ระวาง',d.rawang||'',170]],[['เลขที่ดิน',f(d.landNo,0),70],['หน้าสำรวจ',f(d.surveyPage,0),90]],[['เลขที่',f(d.docNo,0),120]]],
+    right:[['ตำบล',f(d.tambon,0)],['อำเภอ',f(d.amphoe,0)],['จังหวัด',f(d.changwat,0)]],
+    at:n(d.writtenAt||`ที่ทำการผู้ใหญ่บ้าน หมู่ที่ ${d.moo||'....'}`),
+    date:[dd,mm,yy],
+    giver:`${d.headman?n(d.headman)+'  ':''}แทนนายอำเภอ${f(d.amphoe)}`,
+    oath:'ขอปฏิญาณตนและให้ถ้อยคำต่อ เจ้าหน้าที่เดินสำรวจฯ ด้วยความสัตย์จริงดังต่อไปนี้ :-',
+    paras:[
+      `ตามที่ กรมที่ดินได้จัดส่งเจ้าหน้าที่มาเดินสำรวจตามโครงการออกโฉนดที่ดิน ประจำปีงบประมาณ พ.ศ.${f(fy,8)} นั้น ข้าพเจ้าดำรงตำแหน่งผู้ใหญ่บ้าน หมู่ที่ ${f(d.moo,5)} ตำบล${f(d.tambon)} ได้รับมอบอำนาจจาก นายอำเภอ${f(d.amphoe)} ให้ดูแลระวังชี้แนวเขตและรับรองเขตที่ดินสาธารณประโยชน์ ตลอดจนเป็นพยานในการรังวัดและสอบสวนสิทธิ ในพื้นที่ปกครองของข้าพเจ้า`,
+      `บันทึกฉบับนี้ทำขึ้นเพื่อรับรองว่า ที่ดินซึ่ง ${f(owner,40)} ครอบครองและทำประโยชน์ ตั้งอยู่หมู่ที่ ${f(d.moo,5)} ตำบล${f(d.tambon)} อำเภอ${f(d.amphoe)} จังหวัด${f(d.changwat)} อยู่ใน${d.rawangType} หมายเลข ${d.rawang||'.'.repeat(20)} ซึ่งสำนักงานที่ดินตรวจสอบแล้วปรากฏในระวางเป็นที่ว่าง`,
+      `ข้าพเจ้าผู้ใหญ่บ้านหมู่ที่ ${f(d.moo,5)} และองค์การบริหารส่วนตำบล${f(abo)} ในฐานะผู้มีหน้าที่ดูแลรักษาและคุ้มครองป้องกันที่ดินอันเป็นสาธารณสมบัติของแผ่นดินในท้องที่ ได้ร่วมกันตรวจสอบสภาพพื้นที่จริงแล้ว ขอรับรองว่าที่ดินแปลงดังกล่าว ไม่เป็นที่สาธารณประโยชน์ ไม่ทับซ้อนที่ดินที่พลเมืองใช้ประโยชน์ร่วมกัน เช่น ที่เลี้ยงสัตว์ หนอง บึง ลำห้วย ทางสาธารณะ ป่าช้า หรือป่าชุมชน และไม่มีผู้ใดคัดค้าน ผู้ครอบครองได้ทำประโยชน์ในที่ดินแปลงนี้มาตลอด${d.since?` ตั้งแต่ พ.ศ. ${n(d.since)}`:''} จนถึงปัจจุบัน`,
+      ...(d.extra?[n(d.extra)]:[]),
+      'ข้าพเจ้าได้อ่าน - ฟัง ถ้อยคำแห่งบันทึกนี้แล้ว เข้าใจความดีโดยตลอด ยอมรับว่าถูกต้องตรงตามความเป็นจริงทุกประการ หากเกิดความเสียหายใดๆ ขึ้นในภายภาคหน้าอันเกิดจากการให้ถ้อยคำของพวกข้าพเจ้าด้วยเจตนาเพื่อบิดเบือนข้อเท็จจริงให้พนักงานเจ้าหน้าที่หลงเชื่อโดยสำคัญผิด อันจะก่อให้เกิดความผิดพลาดคลาดเคลื่อนหรือเสียหายใดๆ ในการนำเดินสำรวจออกโฉนดที่ดินครั้งนี้ และเป็นเหตุให้ต้องถูกเพิกถอนโฉนดที่ดิน พวกข้าพเจ้าขอรับผิดชอบแต่เพียงฝ่ายเดียวไม่เกี่ยวข้องกับพนักงานเจ้าหน้าที่แต่อย่างใด และยอมให้พนักงานเจ้าหน้าที่ใช้บันทึกนี้ยันกับข้าพเจ้าได้ทั้งในคดีแพ่งและคดีอาญา จึงลงลายมือชื่อไว้เป็นหลักฐานสำคัญต่อหน้าพยานและพนักงานเจ้าหน้าที่'],
+    sigs:[['เจ้าของที่ดิน',owner],['ผู้ปกครองท้องที่',d.headman],['พยาน',d.w1],[`อบต.${abo||''}`,d.aboRep],['พยาน',d.w2],['ช่างรังวัด/บันทึก',d.surveyor]].map(([r,v])=>[r,v?n(v):''])
+  };
+};
+
+const NEED=[['ownerName','ชื่อผู้ครอบครอง'],['rawang','ระวาง'],['moo','หมู่ที่'],['tambon','ตำบล'],['amphoe','อำเภอ'],['changwat','จังหวัด'],['date','วันที่']];
+const render=()=>{
+  const d=read(),m=model(d);
+  const u=(v,w)=>`<span class="u" style="min-width:${w}px">${esc(v)||'&nbsp;'}</span>`;
+  $('#paper').innerHTML=`<img class="emb" src="${G}" alt="ตราครุฑ"><h2>บันทึกถ้อยคำ</h2><p class="land">ที่ดิน</p>
+  <div class="hd"><div>${m.left.map(row=>`<div class="r">${row.map(([l,v,w])=>`${l} ${u(v,w)}`).join(' ')}</div>`).join('')}</div>
+  <div>${m.right.map(([l,v])=>`<div class="r">${l} ${u(v,110)}</div>`).join('')}<div class="r">${esc(m.at)}</div></div></div>
+  <div class="dt">วันที่ ${u(m.date[0],46)} เดือน ${u(m.date[1],120)} พ.ศ. ${u(m.date[2],60)}</div>
+  <p class="gv">ข้าพเจ้า ${u(m.giver,0)}</p><p>${m.oath}</p>
+  ${m.paras.map(p=>`<p class="ip">${esc(p)}</p>`).join('')}
+  <div class="sg">${m.sigs.map(([r,v])=>`<div class="s"><div class="ln">ลงชื่อ<i></i>${esc(r)}</div><small>(${v?esc(v):'.'.repeat(34)})</small></div>`).join('')}</div>`;
+  fit();scale();
+  const miss=NEED.filter(([k])=>!d[k]).map(x=>x[1]);
+  $('#status').innerHTML=(miss.length?`<span>ยังไม่กรอก: <b>${miss.join(', ')}</b></span>`:'<span class="ok">ข้อมูลหลักครบแล้ว</span>')+(over?'<span><b>ข้อความยาวเกิน ๑ หน้า</b> ลองย่อข้อเท็จจริงเพิ่มเติม</span>':'');
+  store.set('svrec.draft',d);
+};
+let over=false;
+const fit=()=>{const p=$('#paper');let fs=11.5;p.style.setProperty('--fs',fs+'pt');while(p.scrollHeight>p.clientHeight&&fs>10){fs-=.25;p.style.setProperty('--fs',fs+'pt')}over=p.scrollHeight>p.clientHeight};
+const scale=()=>{const w=$('#pv').clientWidth,s=Math.min(1,w/794);$('.sheet').style.transform=`scale(${s})`;$('#pv').style.height=1123*s+'px'};
+const ro=new ResizeObserver(scale);ro.observe($('#pv'));
+$('#f').addEventListener('input',render);$('#f').addEventListener('change',render);
+$('#f').addEventListener('submit',e=>e.preventDefault());
+$('#date').addEventListener('change',()=>{$('#fy').placeholder=fyOf($('#date').value)});
+
+/* plain text */
+const plain=()=>{const m=model(read());return ['บันทึกถ้อยคำ','ที่ดิน',
+  ...m.left.map(r=>r.map(([l,v])=>`${l} ${v}`).join('  ')),...m.right.map(([l,v])=>`${l} ${v}`),m.at,
+  `วันที่ ${m.date[0]} เดือน ${m.date[1]} พ.ศ. ${m.date[2]}`,`ข้าพเจ้า ${m.giver}`,m.oath,...m.paras.map(p=>'\t'+p),'',
+  ...m.sigs.map(([r,v])=>`ลงชื่อ ................................ ${r}\n(${v||'................................'})`)].join('\n')};
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(plain());toast('คัดลอกข้อความแล้ว')}catch(e){toast('คัดลอกไม่ได้ในหน้านี้')}});
+
+/* downloads */
+let dl=null;
+const fname=ext=>{const d=read();return `บันทึกตรวจสอบที่ว่าง_${(d.ownerName||'แบบฟอร์ม').replace(/[\\/:*?"<>|]/g,'')}.${ext}`};
+const save=async(name,data)=>{
+  if(!dl){ /* standalone (GitHub Pages / local file): plain browser download */
+    const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('ดาวน์โหลดไฟล์แล้ว');return}
+  try{await dl.save({filename:name,data});toast('บันทึกไฟล์แล้ว')}
+  catch(e){toast(e&&e.code==='declined'?'ยกเลิกการดาวน์โหลด':'ดาวน์โหลดไม่สำเร็จ: '+((e&&e.message)||'ลองอีกครั้ง'))}
+};
+$('#pdf').addEventListener('click',async e=>{
+  const b=e.currentTarget;if(!window.html2canvas||!window.jspdf){toast('กำลังโหลดเครื่องมือ PDF ลองอีกครั้ง');return}
+  b.disabled=true;b.textContent='กำลังสร้าง PDF…';
+  try{
+    await document.fonts.ready;
+    const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0';
+    const c=$('#paper').cloneNode(true);box.appendChild(c);document.body.appendChild(box);
+    const cv=await html2canvas(c,{scale:2.5,backgroundColor:'#ffffff',useCORS:true});
+    box.remove();
+    const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+    pdf.addImage(cv.toDataURL('image/jpeg',0.93),'JPEG',0,0,210,297);
+    await save(fname('pdf'),pdf.output('blob'));
+  }catch(err){toast('สร้าง PDF ไม่สำเร็จ')}
+  b.disabled=false;b.textContent='ดาวน์โหลด PDF';
+});
+
+/* docx: TH SarabunPSK 14pt to keep the form on one A4 page, like the original */
+const x=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=(t,o={})=>`<w:r><w:rPr>${o.b?'<w:b/><w:bCs/>':''}${o.u?'<w:u w:val="dotted"/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr><w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
+const P=(runs,o={})=>`<w:p><w:pPr><w:spacing w:before="${o.bf||0}" w:after="0"${o.auto?' w:line="240" w:lineRule="auto"':''}/>${o.ind?`<w:ind w:firstLine="${o.ind}"/>`:''}${o.left?`<w:ind w:left="${o.left}"/>`:''}${o.jc?`<w:jc w:val="${o.jc}"/>`:''}</w:pPr>${runs}</w:p>`;
+const TBL=(cols,rows)=>`<w:tbl><w:tblPr><w:tblW w:w="${cols.reduce((a,b)=>a+b)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${rows.map(r=>`<w:tr>${r.map((c,i)=>`<w:tc><w:tcPr><w:tcW w:w="${cols[i]}" w:type="dxa"/></w:tcPr>${c||P('')}</w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`;
+const sp=s=>` ${s} `;
+$('#docx').addEventListener('click',async()=>{
+  if(!window.JSZip){toast('กำลังโหลดเครื่องมือ Word ลองอีกครั้ง');return}
+  const m=model(read()),cx=800000,cy=Math.round(cx*294/302);
+  const img=`<w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Garuda"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="garuda.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  const hdL=m.left.map(r=>P(r.map(([l,v])=>R(l+' ')+R(sp(v||'          '),{u:1})+R('  ')).join(''),{left:1100})).join('');
+  const hdR=m.right.map(([l,v])=>P(R(l+' ')+R(sp(v),{u:1}))).join('')+P(R(m.at));
+  const body=[img,P(R('บันทึกถ้อยคำ',{b:1,sz:36}),{jc:'center',auto:1}),P(R('ที่ดิน',{b:1,sz:32})),
+    TBL([5600,4037],[[hdL,hdR]]),
+    P(R('วันที่ ')+R(sp(m.date[0]),{u:1})+R(' เดือน ')+R(sp(m.date[1]),{u:1})+R(' พ.ศ. ')+R(sp(m.date[2]),{u:1}),{jc:'right',bf:60}),
+    P(R('ข้าพเจ้า ')+R(sp(m.giver)+'                    ',{u:1}),{ind:1134,bf:120}),P(R(m.oath)),
+    ...m.paras.map(p=>P(R(p),{ind:1134,jc:'thaiDistribute'})),
+    TBL([4818,4819],[0,2,4].map(i=>[i,i+1].map(j=>{const [r,v]=m.sigs[j];return P(R(`ลงชื่อ.............................. ${r}`),{bf:200})+P(R(`(${v||'..............................'})`),{jc:'center'})})))
+  ].join('');
+  const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="567" w:right="851" w:bottom="567" w:left="1418" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const fnt='<w:rFonts w:ascii="TH SarabunPSK" w:hAnsi="TH SarabunPSK" w:eastAsia="TH SarabunPSK" w:cs="TH SarabunPSK"/>';
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr>${fnt}<w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="th-TH" w:bidi="th-TH"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="360" w:lineRule="exact"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>`;
+  const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdImg" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/garuda.png"/><Relationship Id="rIdSt" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/document.xml',doc);z.file('word/styles.xml',styles);
+  z.file('word/media/garuda.png',G.split(',')[1],{base64:true});
+  await save(fname('docx'),await z.generateAsync({type:'blob'}));
+});
+
+/* records */
+const recs=()=>store.get('svrec.list',[]);
+const drawRecs=()=>{const l=recs();$('#rc').textContent=l.length;
+  $('#rl').innerHTML=l.length?l.map((r,i)=>`<li><span>${esc((r.d.ownerPrefix||'')+(r.d.ownerName||'(ไม่มีชื่อ)'))} · หมู่ ${esc(r.d.moo||'-')} ${esc(r.d.tambon||'')}<br><small>${esc(new Date(r.t).toLocaleString('th-TH'))}</small></span><button type="button" class="b" data-o="${i}">เปิด</button><button type="button" class="b" data-x="${i}">ลบ</button></li>`).join(''):'<li><span>ยังไม่มีรายการ</span></li>'};
+$('#save').addEventListener('click',()=>{const l=recs();l.unshift({t:Date.now(),d:read()});store.set('svrec.list',l.slice(0,200));drawRecs();toast('บันทึกรายการแล้ว (เก็บในเบราว์เซอร์นี้)')});
+$('#rl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=recs();
+  if(b.dataset.o!==undefined){write(l[+b.dataset.o].d);toast('เปิดรายการแล้ว')}
+  else{const r=l.splice(+b.dataset.x,1)[0];store.set('svrec.list',l);drawRecs();toast(`ลบรายการ ${r.d.ownerName||''} แล้ว`)}});
+$('#clear').addEventListener('click',()=>{const d=read();['landNo','surveyPage','docNo','ownerName','since','w1','w2','extra','notes'].forEach(k=>d[k]='');write(d);toast('ล้างข้อมูลแปลงแล้ว (เก็บข้อมูลพื้นที่และเจ้าหน้าที่ไว้)')});
+
+/* AI */
+let ai=null;
+$('#aiGo').addEventListener('click',async e=>{
+  const b=e.currentTarget,d=read();if(!ai)return;
+  if(!d.notes){toast('พิมพ์บันทึกย่อจากภาคสนามก่อน');$('#notes').focus();return}
+  b.disabled=true;b.textContent='AI กำลังเรียบเรียง…';
+  const prompt=`คุณเป็นผู้ช่วยเจ้าหน้าที่เดินสำรวจออกโฉนดที่ดินของกรมที่ดิน
+เขียน "ข้อเท็จจริงเพิ่มเติม" หนึ่งย่อหน้า เป็นภาษาไทยแบบราชการ สำหรับแทรกในบันทึกถ้อยคำที่ผู้ใหญ่บ้านและ อบต. ให้ไว้ เรื่องการตรวจสอบที่สาธารณประโยชน์ กรณีระวางพบที่ว่าง
+ข้อกำหนด: ใช้สรรพนาม "ข้าพเจ้า" ไม่เกิน 3 ประโยค ห้ามเพิ่มข้อเท็จจริง ชื่อ ตัวเลข หรือวันที่ที่ไม่มีในบันทึกย่อ ห้ามซ้ำข้อความรับรองหรือข้อความรับผิดชอบที่มีอยู่แล้ว ไม่ต้องมีหัวข้อ คำนำ หรือเครื่องหมายคำพูด ตอบเฉพาะย่อหน้านั้น
+ข้อมูลแปลง: ผู้ครอบครอง ${d.ownerPrefix}${d.ownerName||'-'} หมู่ที่ ${d.moo} ตำบล${d.tambon} อำเภอ${d.amphoe} จังหวัด${d.changwat} ${d.rawangType} ${d.rawang}
+บันทึกย่อภาคสนาม: ${d.notes}`;
+  try{const r=await ai(prompt,{onText:({text})=>{$('#extra').value=text;render()}});$('#extra').value=r.text.trim();render();toast('ตรวจทานย่อหน้าก่อนใช้งาน')}
+  catch(err){if(err&&err.code==='not_granted')$('#ai').hidden=true;toast(err&&err.code==='rate_limited'?'ใช้ AI ถี่เกินไป รอสักครู่':'AI ใช้งานไม่ได้ตอนนี้')}
+  b.disabled=false;b.textContent='AI เรียบเรียงย่อหน้า';
+});
+
+/* start */
+drawMenu();write({...DEF,...store.get('svrec.draft',{})});$('#fy').placeholder=fyOf($('#date').value);drawRecs();
+document.fonts&&document.fonts.ready.then(render);
+if(window.claude&&window.claude.use){
+  window.claude.use('downloads').then(x=>{dl=x;if(!x){$('#pdf').hidden=$('#docx').hidden=true}}).catch(()=>{});
+  window.claude.use('sample').then(s=>{ai=s;$('#ai').hidden=!s}).catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
